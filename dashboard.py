@@ -94,12 +94,7 @@ with col2:
 
         st.pyplot(fig)
     
-#============================================
-#Plot = seaborn
-#============================================
-# ==========================
-# City > State > Region
-# ==========================
+#Top 10
 if region or state or city:
     # Create selection - button
     compare_col = st.radio("Compare Level", ["Region", "State", "City"], horizontal=True)
@@ -135,7 +130,8 @@ if region or state or city:
         plt.tight_layout()
         st.pyplot(fig)
         show_text(title, top10)
-    
+
+
     
     comparing = compare_mode and len(selected_items) >= 2
     if compare_mode and not comparing:
@@ -145,7 +141,9 @@ if region or state or city:
         # Top 10 in selected
         top10_multi = data2[data2[compare_col].isin(selected_items)]
         total = top10_sales(top10_multi)
-    
+#============================================
+#Plot = seaborn
+#============================================
         table = top10_multi[top10_multi["Product Name"].isin(total.index)]
         table = table.pivot_table(index="Product Name", columns=compare_col,values="Sales",aggfunc="sum", fill_value=0)
         table = table.reindex(index=total.index, columns=selected_items, fill_value=0)
