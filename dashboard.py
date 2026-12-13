@@ -1,5 +1,3 @@
-from pathlib import Path
-
 import streamlit as st
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -103,6 +101,7 @@ with col2:
 # City > State > Region
 # ==========================
 if region or state or city:
+    # Create selection - button
     compare_col = st.radio("Compare Level", ["Region", "State", "City"], horizontal=True)
     selected = {"Region": region, "State": state, "City": city}[compare_col]
     selected_items = [x for x in selected if x != "All data"]
@@ -114,21 +113,23 @@ if region or state or city:
     def top10_sales(df):
         return df.groupby("Product Name")["Sales"].sum().nlargest(10)
     
-    
+    # Shorten name of product to fit plot size
     def short(name, n=45):
         return name if len(name) <= n else name[:n - 3] + "..."
     
-    
+    # Use to show_text (Product+Sumsale) top 10 (1=>10 1st value)
     def show_text(title, top10):
-        lines = [f"{i}. {name}: {sales:,.2f}" for i, (name, sales) in enumerate(top10.items(), 1)]
+        lines = []
+        for i, (name, sales) in enumerate(top10.items(), 1):
+            lines.append(f"{i}. {name}: {sales:,.2f}")
         st.text("\n".join([title] + lines))
     
-    
+    # plot top 10 single selection
     def plot_single(df, title):
         top10 = top10_sales(df)
         fig, ax = plt.subplots(figsize=(12, 6))
         ax.barh([short(p) for p in top10.index], top10.values)
-        ax.invert_yaxis()  # hạng 1 nằm trên cùng
+        ax.invert_yaxis()  # = ascending = False
         ax.set_title(title)
         ax.set_xlabel("Sales")
         plt.tight_layout()
@@ -138,17 +139,18 @@ if region or state or city:
     
     comparing = compare_mode and len(selected_items) >= 2
     if compare_mode and not comparing:
-        st.warning(f"Choose min 2 {compare_col} in sidebar to compare.")
+        st.warning(f"Select min 2 {compare_col} in sidebar to compare.")
     
     if comparing and chart_type == "Grouped Bars":
         # Top 10 in selected
-        subset = data2[data2[compare_col].isin(selected_items)]
-        total = top10_sales(subset)
+        top10_multi = data2[data2[compare_col].isin(selected_items)]
+        total = top10_sales(top10_multi)
     
-        table = subset[subset["Product Name"].isin(total.index)].pivot_table(index="Product Name", columns=compare_col,values="Sales",aggfunc="sum", fill_value=0)
+        table = top10_multi[top10_multi["Product Name"].isin(total.index)]
+        table = table.pivot_table(index="Product Name", columns=compare_col,values="Sales",aggfunc="sum", fill_value=0)
         table = table.reindex(index=total.index, columns=selected_items, fill_value=0)
     
-        fig, ax = plt.subplots(figsize=(12, max(7, 2 * len(selected_items))))
+        fig, ax = plt.subplots(figsize=(12, 8))
         table.rename(index=short).plot.barh(ax=ax, width=0.8)
        
         ax.invert_yaxis()
@@ -157,12 +159,15 @@ if region or state or city:
         ax.set_ylabel("")
         plt.tight_layout()
         st.pyplot(fig)
-    
+
+        #Show text top_10
         st.subheader("Top 10 Products")
         
         for i, (name, sales) in enumerate(total.items(), 1):
-            detail = " | ".join(f"{item}: {table.loc[name, item]:,.2f}" for item in selected_items)
-            st.text(f"{i}. {name}: {sales:,.2f}\n   {detail}")
+            detail = ""
+            for item in selected_items:
+                detail += f"{item}: {table.loc[name, item]}"
+            st.text(f"{i}. {name}: {sales}\n   {detail}")
     
     elif comparing:
         for item in selected_items:
