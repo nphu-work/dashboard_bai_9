@@ -24,6 +24,8 @@ pip install streamlit pandas matplotlib seaborn
 
 Streamlit webapp
 
+https://dashboardbai9-njje7ckseqjgxnnamjqtug.streamlit.app/
+
 #Compared Level
 1. Select 2 or more items in the sidebar.
 2. Under Compare Level, choose Region/State/City .
@@ -34,4 +36,6 @@ Streamlit webapp
 
 <img width="1075" height="618" alt="image" src="https://github.com/user-attachments/assets/796af6f1-4efb-4710-b1b6-486cffa02c5e" />
 <img width="1067" height="1470" alt="image" src="https://github.com/user-attachments/assets/aec2f493-4eac-459f-9c27-adef6cb262b1" />
+
+
 
